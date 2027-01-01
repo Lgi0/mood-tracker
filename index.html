@@ -77,7 +77,7 @@ const CORES = ['#ffc400', '#ffec85', '#c9c9c9', '#9fd3ff', '#1546d6', '#ff7eb6',
 const MOODS = ["Muito Feliz","Feliz","Neutro","Triste","Muito Triste","Ansioso","Cansado","Doente"];
 const MESES = "JFMAMJJASOND";
 const $ = id => document.getElementById(id);
-let pessoa = "eu", ano = new Date().getFullYear(), escolhido;
+let pessoa = "ela", ano = new Date().getFullYear(), escolhido;
 
 const ler = p => { try { return JSON.parse(localStorage.getItem("mood-" + p)) || {}; } catch { return {}; } };
 const gravar = (p, d) => { try { localStorage.setItem("mood-" + p, JSON.stringify(d)); } catch { alert("Não consegui salvar neste navegador."); } };
@@ -90,7 +90,7 @@ function render() {
   $("ano").textContent = ano;
   $("tabs").replaceChildren(...Object.entries(PESSOAS).map(([id, nome]) => {
     const b = el("button", nome, id === pessoa ? "on" : "");
-    b.onclick = () => { pessoa = id; render(); };
+    b.onclick = () => { pessoa = id; try { localStorage.setItem("painel", id); } catch {} render(); };
     return b;
   }));
   const dados = ler(pessoa), hoje = new Date();
@@ -256,6 +256,8 @@ $("importar").onchange = async e => {
   e.target.value = "";
 };
 
+// cada aparelho abre no último painel escolhido nele
+try { if (localStorage.getItem("painel") === "eu") pessoa = "eu"; } catch {}
 function entrar() { $("login").hidden = true; $("app").hidden = false; render(); sincronizar(); }
 $("login").onsubmit = e => {
   e.preventDefault();
